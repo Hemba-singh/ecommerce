@@ -133,6 +133,91 @@
         padding: 18px;
         overflow-x: auto;
       }
+      .ako-kpi-card {
+        background: #fff;
+        border: 1px solid var(--ako-admin-border);
+        border-radius: 10px;
+        padding: 18px 18px 14px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 10px rgba(18, 28, 21, 0.05);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .ako-kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--ako-kpi-accent, var(--ako-admin-primary));
+      }
+      .ako-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(18, 28, 21, 0.1);
+      }
+      .ako-kpi-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .ako-kpi-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ako-admin-muted);
+        margin-bottom: 6px;
+      }
+      .ako-kpi-value {
+        font-size: 26px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--ako-admin-ink);
+        line-height: 1.15;
+        margin: 0;
+      }
+      .ako-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+      }
+      .ako-kpi-footer {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid #f0f3f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12.5px;
+      }
+      .ako-kpi-footer a {
+        color: var(--ako-admin-primary);
+        font-weight: 700;
+      }
+      .ako-admin-upload-box {
+        background: #f8faf8;
+        border: 1.5px dashed #c2d4be;
+        border-radius: 8px;
+        padding: 12px;
+      }
+      .ako-admin-upload-preview {
+        display: none;
+        width: 100%;
+        max-height: 150px;
+        object-fit: contain;
+        border-radius: 6px;
+        border: 1px solid var(--ako-admin-border);
+        background: #fff;
+        margin-top: 8px;
+      }
       @media (max-width: 767px) {
         .content-header > h1 {
           font-size: 19px;
@@ -141,7 +226,26 @@
           font-size: 24px;
         }
         .box-body {
+          padding: 12px;
+        }
+        .box-header .btn-group {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+        .box-header .btn-group > .btn {
+          float: none;
+          border-radius: 6px !important;
+        }
+        .modal-dialog {
+          margin: 10px;
+        }
+        .modal-body {
           padding: 14px;
+        }
+        input[type="file"].form-control {
+          font-size: 12.5px;
+          padding: 5px 8px;
         }
       }
       .small-box {

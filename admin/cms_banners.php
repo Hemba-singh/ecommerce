@@ -32,7 +32,7 @@
           <div class="box">
             <div class="box-header with-border" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
               <a href="#addBanner" data-toggle="modal" class="btn btn-primary btn-sm btn-flat"><i class="fa fa-plus"></i> New Banner</a>
-              <span class="label label-info" style="font-size:12px; padding:6px 10px;"><i class="fa fa-arrows-alt"></i> Recommended Hero Banner Size: 1200 &times; 420 px (Landscape ~2.85:1)</span>
+              <span class="label label-info" style="font-size:12px; padding:6px 10px;"><i class="fa fa-arrows-alt"></i> Desktop: 1200 &times; 420 px &middot; Mobile: 750 &times; 420 px</span>
             </div>
             <div class="box-body">
               <table id="example1" class="table table-bordered">
@@ -50,10 +50,11 @@
                     $stmt = $conn->query("SELECT * FROM cms_banners ORDER BY sort_order ASC, id ASC");
                     foreach($stmt as $row){
                       $status = $row['is_active'] ? "<span class='label label-success'>Active</span>" : "<span class='label label-default'>Hidden</span>";
+                      $mobPreview = !empty($row['mobile_image']) ? " <img src='../images/".htmlspecialchars($row['mobile_image'])."' height='45' style='border:1px solid #ddd; border-radius:4px;' title='Mobile'>" : "";
                       echo "
                         <tr>
                           <td>".(int)$row['sort_order']."</td>
-                          <td><img src='../images/".htmlspecialchars($row['image'])."' height='45'></td>
+                          <td><img src='../images/".htmlspecialchars($row['image'])."' height='45' style='border-radius:4px;' title='Desktop'>".$mobPreview."</td>
                           <td>".htmlspecialchars($row['title'])."</td>
                           <td>".htmlspecialchars($row['subtitle'])."</td>
                           <td>".$status."</td>
@@ -112,16 +113,26 @@
                 <input type="text" name="link_url" class="form-control" value="#featured-products">
               </div>
             </div>
+            <div class="form-group">
+              <label>Sort Order</label>
+              <input type="number" name="sort_order" class="form-control" value="1">
+            </div>
             <div class="row">
               <div class="col-sm-6 form-group">
-                <label>Sort Order</label>
-                <input type="number" name="sort_order" class="form-control" value="1">
+                <label>Desktop Image <small class="text-muted">(1200 &times; 420 px)</small></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="image" accept="image/*" class="form-control ako-img-check" data-rec="1200 &times; 420 px" data-preview="#addBannerPreview" data-dim="#addBannerDim" required>
+                  <small id="addBannerDim" class="help-block" style="margin:6px 0 0;">Recommended: 1200 &times; 420 px</small>
+                  <img id="addBannerPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
               </div>
               <div class="col-sm-6 form-group">
-                <label>Image <small class="text-muted">(1200 &times; 420 px)</small></label>
-                <input type="file" name="image" accept="image/*" class="form-control ako-img-check" data-preview="#addBannerPreview" data-dim="#addBannerDim" required>
-                <small id="addBannerDim" class="help-block" style="margin-bottom:4px;">Recommended: 1200 &times; 420 px</small>
-                <img id="addBannerPreview" src="" alt="" style="display:none; max-width:100%; max-height:90px; border-radius:6px; border:1px solid #ddd;">
+                <label>Mobile Image <small class="text-muted">(750 &times; 420 px, optional)</small></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="mobile_image" accept="image/*" class="form-control ako-img-check" data-rec="750 &times; 420 px" data-preview="#addBannerMobPreview" data-dim="#addBannerMobDim">
+                  <small id="addBannerMobDim" class="help-block" style="margin:6px 0 0;">Optional: 750 &times; 420 px (falls back to Desktop)</small>
+                  <img id="addBannerMobPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
               </div>
             </div>
             <div class="checkbox">
@@ -166,16 +177,26 @@
                 <input type="text" name="link_url" id="eb_link" class="form-control">
               </div>
             </div>
+            <div class="form-group">
+              <label>Sort Order</label>
+              <input type="number" name="sort_order" id="eb_order" class="form-control">
+            </div>
             <div class="row">
               <div class="col-sm-6 form-group">
-                <label>Sort Order</label>
-                <input type="number" name="sort_order" id="eb_order" class="form-control">
+                <label>Replace Desktop Image <small class="text-muted">(1200 &times; 420 px)</small></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="image" accept="image/*" class="form-control ako-img-check" data-rec="1200 &times; 420 px" data-preview="#editBannerPreview" data-dim="#editBannerDim">
+                  <small id="editBannerDim" class="help-block" style="margin:6px 0 0;">Recommended: 1200 &times; 420 px (leave blank to keep)</small>
+                  <img id="editBannerPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
               </div>
               <div class="col-sm-6 form-group">
-                <label>Replace Image <small class="text-muted">(1200 &times; 420 px)</small></label>
-                <input type="file" name="image" accept="image/*" class="form-control ako-img-check" data-preview="#editBannerPreview" data-dim="#editBannerDim">
-                <small id="editBannerDim" class="help-block" style="margin-bottom:4px;">Recommended: 1200 &times; 420 px (leave blank to keep current)</small>
-                <img id="editBannerPreview" src="" alt="" style="display:none; max-width:100%; max-height:90px; border-radius:6px; border:1px solid #ddd;">
+                <label>Replace Mobile Image <small class="text-muted">(750 &times; 420 px)</small></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="mobile_image" accept="image/*" class="form-control ako-img-check" data-rec="750 &times; 420 px" data-preview="#editBannerMobPreview" data-dim="#editBannerMobDim">
+                  <small id="editBannerMobDim" class="help-block" style="margin:6px 0 0;">Optional: 750 &times; 420 px (leave blank to keep)</small>
+                  <img id="editBannerMobPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
               </div>
             </div>
             <div class="checkbox">
@@ -238,11 +259,12 @@ $(function(){
     var preview = $($(this).data('preview'));
     var dim = $($(this).data('dim'));
     if (input.files && input.files[0]) {
+      var rec = $(this).data('rec') || '1200 &times; 420 px';
       var reader = new FileReader();
       reader.onload = function(e){
         var img = new Image();
         img.onload = function(){
-          dim.html('Detected: <b>' + img.naturalWidth + ' &times; ' + img.naturalHeight + ' px</b> (Recommended: 1200 &times; 420 px)');
+          dim.html('Detected: <b>' + img.naturalWidth + ' &times; ' + img.naturalHeight + ' px</b> (Recommended: ' + rec + ')');
         };
         img.src = e.target.result;
         preview.attr('src', e.target.result).show();

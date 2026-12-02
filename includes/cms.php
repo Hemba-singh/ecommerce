@@ -45,6 +45,11 @@ function akoimart_ensure_columns($conn) {
 			$conn->exec("ALTER TABLE sales ADD COLUMN shipping_charge DECIMAL(10,2) NOT NULL DEFAULT 0.00");
 		}
 
+		$catCols = $conn->query("SHOW COLUMNS FROM category")->fetchAll(PDO::FETCH_COLUMN);
+		if (!in_array('icon', $catCols)) {
+			$conn->exec("ALTER TABLE category ADD COLUMN icon VARCHAR(255) NOT NULL DEFAULT ''");
+		}
+
 		$conn->exec("CREATE TABLE IF NOT EXISTS cms_flyers (
 			id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
 			section VARCHAR(30) NOT NULL DEFAULT 'top_grid',
@@ -63,6 +68,14 @@ function akoimart_ensure_columns($conn) {
 		$flyerCols = $conn->query("SHOW COLUMNS FROM cms_flyers")->fetchAll(PDO::FETCH_COLUMN);
 		if (!in_array('image', $flyerCols)) {
 			$conn->exec("ALTER TABLE cms_flyers ADD COLUMN image VARCHAR(255) NOT NULL DEFAULT ''");
+		}
+		if (!in_array('mobile_image', $flyerCols)) {
+			$conn->exec("ALTER TABLE cms_flyers ADD COLUMN mobile_image VARCHAR(255) NOT NULL DEFAULT ''");
+		}
+
+		$bannerCols = $conn->query("SHOW COLUMNS FROM cms_banners")->fetchAll(PDO::FETCH_COLUMN);
+		if (!in_array('mobile_image', $bannerCols)) {
+			$conn->exec("ALTER TABLE cms_banners ADD COLUMN mobile_image VARCHAR(255) NOT NULL DEFAULT ''");
 		}
 
 		$flyerCount = (int)$conn->query("SELECT COUNT(*) FROM cms_flyers")->fetchColumn();
@@ -174,7 +187,7 @@ function akoimart_get_settings($conn) {
 		'support_email' => 'support@akoimart.com',
 		'support_phone' => '+1 (000) 000-0000',
 		'store_address' => 'akoimart Online Store',
-		'currency_symbol' => '$',
+		'currency_symbol' => '₹',
 		'footer_text' => 'akoimart — Live Easy. All rights reserved.',
 		'facebook_url' => '#',
 		'twitter_url' => '#',

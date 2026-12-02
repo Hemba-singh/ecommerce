@@ -53,7 +53,9 @@
             <div class="box-body">
               <table id="example1" class="table table-bordered">
                 <thead>
+                  <th>Icon</th>
                   <th>Category Name</th>
+                  <th>Slug</th>
                   <th>Tools</th>
                 </thead>
                 <tbody>
@@ -64,9 +66,14 @@
                       $stmt = $conn->prepare("SELECT * FROM category");
                       $stmt->execute();
                       foreach($stmt as $row){
+                        $iconHtml = !empty($row['icon'])
+                          ? "<img src='../images/".htmlspecialchars($row['icon'])."' width='34' height='34' style='object-fit:contain; border-radius:6px; border:1px solid #e4e9e4; padding:2px; background:#fff;'>"
+                          : "<span class='label label-default'><i class='fa fa-tags'></i> Default</span>";
                         echo "
                           <tr>
-                            <td>".$row['name']."</td>
+                            <td>".$iconHtml."</td>
+                            <td>".htmlspecialchars($row['name'])."</td>
+                            <td><code>".htmlspecialchars($row['cat_slug'])."</code></td>
                             <td>
                               <button class='btn btn-success btn-sm edit btn-flat' data-id='".$row['id']."'><i class='fa fa-edit'></i> Edit</button>
                               <button class='btn btn-danger btn-sm delete btn-flat' data-id='".$row['id']."'><i class='fa fa-trash'></i> Delete</button>
@@ -113,6 +120,24 @@ $(function(){
     getRow(id);
   });
 
+  $(document).on('change', '.ako-cat-icon-check', function(){
+    var input = this;
+    var preview = $($(this).data('preview'));
+    var dim = $($(this).data('dim'));
+    if (input.files && input.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(e){
+        var img = new Image();
+        img.onload = function(){
+          dim.html('Detected: <b>' + img.naturalWidth + ' &times; ' + img.naturalHeight + ' px</b> (Recommended: 128 &times; 128 px)');
+        };
+        img.src = e.target.result;
+        preview.attr('src', e.target.result).show();
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  });
+
 });
 
 function getRow(id){
@@ -125,6 +150,11 @@ function getRow(id){
       $('.catid').val(response.id);
       $('#edit_name').val(response.name);
       $('.catname').html(response.name);
+      if (response.icon) {
+        $('#editCatIconPreview').attr('src', '../images/' + response.icon).show();
+      } else {
+        $('#editCatIconPreview').hide();
+      }
     }
   });
 }

@@ -49,3 +49,16 @@
 </footer>
 <?php include __DIR__ . '/auth_modal.php'; ?>
 <?php include __DIR__ . '/feedback_modal.php'; ?>
+<button type="button" id="akoBackToTop" class="ako-back-to-top" aria-label="Back to top" title="Back to top"><i class="fa fa-chevron-up"></i></button>
+<script>
+(function(){
+  var btn = document.getElementById('akoBackToTop');
+  if (!btn) return;
+  window.addEventListener('scroll', function(){
+    btn.style.display = (window.scrollY > 380) ? 'inline-flex' : 'none';
+  }, { passive: true });
+  btn.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>

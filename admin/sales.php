@@ -107,7 +107,7 @@
                             <td>".$row['pay_id']."</td>
                             <td>".htmlspecialchars($payMethod)."</td>
                             <td>".akoimart_status_badge($orderStatus)."</td>
-                            <td>&#36; ".number_format($total, 2)."</td>
+                            <td>".htmlspecialchars($cms['currency_symbol'] ?? '₹')." ".number_format($total, 2)."</td>
                             <td>
                               <button type='button' class='btn btn-info btn-sm btn-flat transact' data-id='".$row['salesid']."'><i class='fa fa-search'></i> View</button>
                               <button type='button' class='btn btn-warning btn-sm btn-flat edit-status' data-id='".$row['salesid']."' data-status='".htmlspecialchars($orderStatus)."' data-payid='".htmlspecialchars($row['pay_id'])."'><i class='fa fa-edit'></i> Status</button>

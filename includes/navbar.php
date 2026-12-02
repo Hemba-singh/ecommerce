@@ -184,7 +184,13 @@
       ?>
       <li>
         <a href="category.php?category=<?php echo urlencode($slug); ?>">
-          <span class="fk-cat-icon"><i class="fa <?php echo $icon; ?>"></i></span>
+          <span class="fk-cat-icon">
+            <?php if(!empty($cat['icon'])): ?>
+              <img src="images/<?php echo htmlspecialchars($cat['icon']); ?>" alt="<?php echo htmlspecialchars($cat['name']); ?>" class="ako-cat-custom-img">
+            <?php else: ?>
+              <i class="fa <?php echo $icon; ?>"></i>
+            <?php endif; ?>
+          </span>
           <?php echo htmlspecialchars($cat['name']); ?>
         </a>
       </li>

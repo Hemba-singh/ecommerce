@@ -95,7 +95,7 @@
 											<div class='fk-card'>
 												".$badgeHtml."
 												<div class='fk-card-img'>
-													<a href='product.php?product=".$row['slug']."'><img src='".$image."' alt='".htmlspecialchars($row['name'])."'></a>
+													<a href='product.php?product=".$row['slug']."'><img src='".$image."' alt='".htmlspecialchars($row['name'])."' loading='lazy'></a>
 												</div>
 												<div>
 													<a href='product.php?product=".$row['slug']."' class='fk-card-title'>".htmlspecialchars($row['name'])."</a>

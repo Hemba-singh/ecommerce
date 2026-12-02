@@ -55,102 +55,101 @@
           unset($_SESSION['success']);
         }
       ?>
-      <!-- Small boxes (Stat box) -->
+      <!-- KPI Stat Cards -->
+      <?php
+        $curSym = htmlspecialchars($cms['currency_symbol'] ?? '₹');
+        $curMonth = date('m');
+        $curYear = date('Y');
+
+        $stmtTodayOrders = $conn->prepare("SELECT COUNT(*) FROM sales WHERE sales_date = :sales_date");
+        $stmtTodayOrders->execute(['sales_date' => $today]);
+        $todayOrderCount = (int)$stmtTodayOrders->fetchColumn();
+
+        $stmtTodaySales = $conn->prepare("SELECT details.quantity, products.price FROM details LEFT JOIN sales ON sales.id = details.sales_id LEFT JOIN products ON products.id = details.product_id WHERE sales.sales_date = :sales_date");
+        $stmtTodaySales->execute(['sales_date' => $today]);
+        $todaySalesTotal = 0.0;
+        foreach($stmtTodaySales as $trow){
+          $todaySalesTotal += ((float)$trow['price'] * (int)$trow['quantity']);
+        }
+
+        $stmtMonthOrders = $conn->prepare("SELECT COUNT(*) FROM sales WHERE MONTH(sales_date) = :m AND YEAR(sales_date) = :y");
+        $stmtMonthOrders->execute(['m' => $curMonth, 'y' => $curYear]);
+        $monthOrderCount = (int)$stmtMonthOrders->fetchColumn();
+
+        $userCount = (int)$conn->query("SELECT COUNT(*) FROM users")->fetchColumn();
+      ?>
       <div class="row">
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-aqua">
-            <div class="inner">
-              <?php
-                $stmt = $conn->prepare("SELECT * FROM details LEFT JOIN products ON products.id=details.product_id");
-                $stmt->execute();
-
-                $total = 0;
-                foreach($stmt as $srow){
-                  $subtotal = $srow['price']*$srow['quantity'];
-                  $total += $subtotal;
-                }
-
-                echo "<h3>&#36; ".number_format_short($total, 2)."</h3>";
-              ?>
-              <p>Total Sales</p>
+        <div class="col-lg-3 col-sm-6 col-xs-12">
+          <div class="ako-kpi-card" style="--ako-kpi-accent: #296905;">
+            <div class="ako-kpi-top">
+              <div>
+                <div class="ako-kpi-label">Today Orders</div>
+                <h3 class="ako-kpi-value"><?php echo $todayOrderCount; ?></h3>
+              </div>
+              <div class="ako-kpi-icon" style="background:#eef5ea; color:#296905;">
+                <i class="fa fa-shopping-bag"></i>
+              </div>
             </div>
-            <div class="icon">
-              <i class="fa fa-shopping-cart"></i>
+            <div class="ako-kpi-footer">
+              <span class="text-muted"><?php echo date('M d, Y'); ?></span>
+              <a href="sales.php">View Orders <i class="fa fa-arrow-right"></i></a>
             </div>
-            <a href="sales.php" class="small-box-footer">View Sales <i class="fa fa-arrow-circle-right"></i></a>
           </div>
         </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-green">
-            <div class="inner">
-              <?php
-                $stmt = $conn->prepare("SELECT *, COUNT(*) AS numrows FROM products");
-                $stmt->execute();
-                $prow =  $stmt->fetch();
 
-                echo "<h3>".$prow['numrows']."</h3>";
-              ?>
-          
-              <p>Number of Products</p>
+        <div class="col-lg-3 col-sm-6 col-xs-12">
+          <div class="ako-kpi-card" style="--ako-kpi-accent: #ea580c;">
+            <div class="ako-kpi-top">
+              <div>
+                <div class="ako-kpi-label">Today Sales</div>
+                <h3 class="ako-kpi-value"><?php echo $curSym . ' ' . number_format_short($todaySalesTotal, 2); ?></h3>
+              </div>
+              <div class="ako-kpi-icon" style="background:#fff1e6; color:#ea580c;">
+                <i class="fa fa-inr"></i>
+              </div>
             </div>
-            <div class="icon">
-              <i class="fa fa-barcode"></i>
+            <div class="ako-kpi-footer">
+              <span class="text-muted">Revenue today</span>
+              <a href="sales.php">Sales Report <i class="fa fa-arrow-right"></i></a>
             </div>
-            <a href="products.php" class="small-box-footer">Manage Products <i class="fa fa-arrow-circle-right"></i></a>
           </div>
         </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-yellow">
-            <div class="inner">
-              <?php
-                $stmt = $conn->prepare("SELECT *, COUNT(*) AS numrows FROM users");
-                $stmt->execute();
-                $urow =  $stmt->fetch();
 
-                echo "<h3>".$urow['numrows']."</h3>";
-              ?>
-             
-              <p>Number of Users</p>
+        <div class="col-lg-3 col-sm-6 col-xs-12">
+          <div class="ako-kpi-card" style="--ako-kpi-accent: #0284c7;">
+            <div class="ako-kpi-top">
+              <div>
+                <div class="ako-kpi-label">Month Total Orders</div>
+                <h3 class="ako-kpi-value"><?php echo $monthOrderCount; ?></h3>
+              </div>
+              <div class="ako-kpi-icon" style="background:#e0f2fe; color:#0284c7;">
+                <i class="fa fa-calendar-check-o"></i>
+              </div>
             </div>
-            <div class="icon">
-              <i class="fa fa-users"></i>
+            <div class="ako-kpi-footer">
+              <span class="text-muted"><?php echo date('F Y'); ?></span>
+              <a href="ordered_products.php">Ordered Items <i class="fa fa-arrow-right"></i></a>
             </div>
-            <a href="users.php" class="small-box-footer">Manage Users <i class="fa fa-arrow-circle-right"></i></a>
           </div>
         </div>
-        <!-- ./col -->
-        <div class="col-lg-3 col-xs-6">
-          <!-- small box -->
-          <div class="small-box bg-red">
-            <div class="inner">
-              <?php
-                $stmt = $conn->prepare("SELECT * FROM details LEFT JOIN sales ON sales.id=details.sales_id LEFT JOIN products ON products.id=details.product_id WHERE sales_date=:sales_date");
-                $stmt->execute(['sales_date'=>$today]);
 
-                $total = 0;
-                foreach($stmt as $trow){
-                  $subtotal = $trow['price']*$trow['quantity'];
-                  $total += $subtotal;
-                }
-
-                echo "<h3>&#36; ".number_format_short($total, 2)."</h3>";
-                
-              ?>
-
-              <p>Sales Today</p>
+        <div class="col-lg-3 col-sm-6 col-xs-12">
+          <div class="ako-kpi-card" style="--ako-kpi-accent: #b45309;">
+            <div class="ako-kpi-top">
+              <div>
+                <div class="ako-kpi-label">Number of Users</div>
+                <h3 class="ako-kpi-value"><?php echo $userCount; ?></h3>
+              </div>
+              <div class="ako-kpi-icon" style="background:#fef3c7; color:#b45309;">
+                <i class="fa fa-users"></i>
+              </div>
             </div>
-            <div class="icon">
-              <i class="fa fa-money"></i>
+            <div class="ako-kpi-footer">
+              <span class="text-muted">Registered accounts</span>
+              <a href="users.php">Manage Users <i class="fa fa-arrow-right"></i></a>
             </div>
-            <a href="sales.php" class="small-box-footer">Today's Orders <i class="fa fa-arrow-circle-right"></i></a>
           </div>
         </div>
-        <!-- ./col -->
       </div>
       <!-- /.row -->
       <?php
@@ -183,12 +182,19 @@
       <div class="row">
         <div class="col-xs-12">
           <div class="box">
-            <div class="box-header with-border">
-              <h3 class="box-title">Monthly Sales Report</h3>
-              <div class="box-tools pull-right">
-                <form class="form-inline">
+            <div class="box-header with-border" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 class="box-title"><i class="fa fa-line-chart" style="color:var(--ako-admin-primary);"></i> Monthly Sales Graph (<?php echo htmlspecialchars($year); ?>)</h3>
+                <div id="salesSummaryMeta" style="font-size:12.5px; color:var(--ako-admin-muted); margin-top:2px;"></div>
+              </div>
+              <div class="box-tools" style="position:static; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="btn-group btn-group-xs" role="group" aria-label="Chart style">
+                  <button type="button" class="btn btn-primary chart-mode-btn" data-mode="line"><i class="fa fa-area-chart"></i> Area Graph</button>
+                  <button type="button" class="btn btn-default chart-mode-btn" data-mode="bar"><i class="fa fa-bar-chart"></i> Bar Graph</button>
+                </div>
+                <form class="form-inline" style="margin:0;">
                   <div class="form-group">
-                    <label>Select Year: </label>
+                    <label style="font-weight:600; font-size:12.5px;">Year: </label>
                     <select class="form-control input-sm" id="select_year">
                       <?php
                         for($i=2015; $i<=2065; $i++){
@@ -205,9 +211,8 @@
             </div>
             <div class="box-body">
               <div class="chart">
-                <br>
-                <div id="legend" class="text-center"></div>
-                <canvas id="barChart" style="height:350px"></canvas>
+                <div id="legend" class="text-center" style="margin-bottom:8px;"></div>
+                <canvas id="barChart" style="height:320px"></canvas>
               </div>
             </div>
           </div>
@@ -318,57 +323,86 @@
 <?php include 'includes/scripts.php'; ?>
 <script>
 $(function(){
-  var barChartCanvas = $('#barChart').get(0).getContext('2d')
-  var barChart = new Chart(barChartCanvas)
-  var barChartData = {
-    labels  : <?php echo $months; ?>,
-    datasets: [
-      {
-        label               : 'SALES',
-        fillColor           : 'rgba(41,105,5,0.88)',
-        strokeColor         : 'rgba(31,81,4,0.95)',
-        pointColor          : '#296905',
-        pointStrokeColor    : 'rgba(41,105,5,1)',
-        pointHighlightFill  : '#fff',
-        pointHighlightStroke: 'rgba(41,105,5,1)',
-        data                : <?php echo $sales; ?>
-      }
-    ]
-  }
-  //barChartData.datasets[1].fillColor   = '#00a65a'
-  //barChartData.datasets[1].strokeColor = '#00a65a'
-  //barChartData.datasets[1].pointColor  = '#00a65a'
-  var barChartOptions                  = {
-    //Boolean - Whether the scale should start at zero, or an order of magnitude down from the lowest value
-    scaleBeginAtZero        : true,
-    //Boolean - Whether grid lines are shown across the chart
-    scaleShowGridLines      : true,
-    //String - Colour of the grid lines
-    scaleGridLineColor      : 'rgba(0,0,0,.05)',
-    //Number - Width of the grid lines
-    scaleGridLineWidth      : 1,
-    //Boolean - Whether to show horizontal lines (except X axis)
-    scaleShowHorizontalLines: true,
-    //Boolean - Whether to show vertical lines (except Y axis)
-    scaleShowVerticalLines  : true,
-    //Boolean - If there is a stroke on each bar
-    barShowStroke           : true,
-    //Number - Pixel width of the bar stroke
-    barStrokeWidth          : 2,
-    //Number - Spacing between each of the X value sets
-    barValueSpacing         : 5,
-    //Number - Spacing between data sets within X values
-    barDatasetSpacing       : 1,
-    //String - A legend template
-    legendTemplate          : '<ul class="<%=name.toLowerCase()%>-legend"><% for (var i=0; i<datasets.length; i++){%><li><span style="background-color:<%=datasets[i].fillColor%>"></span><%if(datasets[i].label){%><%=datasets[i].label%><%}%></li><%}%></ul>',
-    //Boolean - whether to make the chart responsive
-    responsive              : true,
-    maintainAspectRatio     : true
+  var months = <?php echo $months; ?>;
+  var salesData = <?php echo $sales; ?>;
+  var curSym = <?php echo json_encode($cms['currency_symbol'] ?? '₹'); ?>;
+
+  var yearTotal = salesData.reduce(function(a, b){ return a + b; }, 0);
+  var maxVal = Math.max.apply(null, salesData);
+  var bestIdx = salesData.indexOf(maxVal);
+  var bestLabel = (maxVal > 0 && bestIdx >= 0) ? (months[bestIdx] + ' (' + curSym + ' ' + maxVal.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}) + ')') : 'No sales yet';
+  $('#salesSummaryMeta').html('Annual Total: <b>' + curSym + ' ' + yearTotal.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}) + '</b> &middot; Peak Month: <b>' + bestLabel + '</b>');
+
+  var myChart = null;
+
+  function renderSalesChart(mode) {
+    var oldCanvas = document.getElementById('barChart');
+    var parent = oldCanvas.parentNode;
+    var freshCanvas = document.createElement('canvas');
+    freshCanvas.id = 'barChart';
+    freshCanvas.style.height = '320px';
+    parent.replaceChild(freshCanvas, oldCanvas);
+
+    var ctx = freshCanvas.getContext('2d');
+    var grad = ctx.createLinearGradient(0, 0, 0, 320);
+    grad.addColorStop(0, 'rgba(41, 105, 5, 0.36)');
+    grad.addColorStop(1, 'rgba(41, 105, 5, 0.02)');
+
+    var chartData = {
+      labels: months,
+      datasets: [{
+        label: 'Monthly Sales (' + curSym + ')',
+        fillColor: mode === 'line' ? grad : 'rgba(41, 105, 5, 0.85)',
+        strokeColor: '#296905',
+        pointColor: '#296905',
+        pointStrokeColor: '#ffffff',
+        pointHighlightFill: '#ea580c',
+        pointHighlightStroke: '#ffffff',
+        data: salesData
+      }]
+    };
+
+    var commonOpts = {
+      animation: true,
+      animationSteps: 55,
+      animationEasing: 'easeOutQuart',
+      scaleBeginAtZero: true,
+      scaleShowGridLines: true,
+      scaleGridLineColor: 'rgba(24, 34, 27, 0.06)',
+      scaleGridLineWidth: 1,
+      scaleShowHorizontalLines: true,
+      scaleShowVerticalLines: false,
+      bezierCurve: true,
+      bezierCurveTension: 0.35,
+      pointDot: true,
+      pointDotRadius: 5,
+      pointDotStrokeWidth: 2,
+      datasetStroke: true,
+      datasetStrokeWidth: 3,
+      datasetFill: true,
+      barShowStroke: false,
+      barValueSpacing: 8,
+      tooltipTemplate: '<%=label%>: ' + curSym + ' <%= Number(value).toLocaleString() %>',
+      legendTemplate: '<ul class="<%=name.toLowerCase()%>-legend"><% for (var i=0; i<datasets.length; i++){%><li><span style="background-color:#296905; border-radius:4px;"></span><%if(datasets[i].label){%><%=datasets[i].label%><%}%></li><%}%></ul>',
+      responsive: true,
+      maintainAspectRatio: true
+    };
+
+    var chartInstance = new Chart(ctx);
+    myChart = (mode === 'bar')
+      ? chartInstance.Bar(chartData, commonOpts)
+      : chartInstance.Line(chartData, commonOpts);
+    document.getElementById('legend').innerHTML = myChart.generateLegend();
   }
 
-  barChartOptions.datasetFill = false
-  var myChart = barChart.Bar(barChartData, barChartOptions)
-  document.getElementById('legend').innerHTML = myChart.generateLegend();
+  renderSalesChart('line');
+
+  $('.chart-mode-btn').on('click', function(){
+    var mode = $(this).data('mode');
+    $('.chart-mode-btn').removeClass('btn-primary').addClass('btn-default');
+    $(this).removeClass('btn-default').addClass('btn-primary');
+    renderSalesChart(mode);
+  });
 });
 </script>
 <script>

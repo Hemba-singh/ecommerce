@@ -45,7 +45,12 @@
 	                  <?php foreach($banners as $idx => $b): ?>
 	                  <div class="item <?php echo $idx === 0 ? 'active' : ''; ?>">
 	                    <a href="<?php echo htmlspecialchars($b['link_url'] ?: '#featured-products'); ?>" aria-label="<?php echo htmlspecialchars($b['title'] ?? 'Banner'); ?>" style="display:block;">
-	                      <img src="images/<?php echo htmlspecialchars($b['image']); ?>" alt="<?php echo htmlspecialchars($b['title']); ?>" style="width:100%; max-height:420px; object-fit:cover;">
+	                      <picture>
+	                        <?php if(!empty($b['mobile_image'])): ?>
+	                        <source media="(max-width: 767px)" srcset="images/<?php echo htmlspecialchars($b['mobile_image']); ?>">
+	                        <?php endif; ?>
+	                        <img src="images/<?php echo htmlspecialchars($b['image']); ?>" alt="<?php echo htmlspecialchars($b['title']); ?>" style="width:100%; max-height:420px; object-fit:cover;">
+	                      </picture>
 	                    </a>
 	                  </div>
 	                  <?php endforeach; ?>
@@ -91,7 +96,12 @@
 	        		$imgClass = $isContain ? 'ako-flyer-img--contain' : 'ako-flyer-img';
 	        		echo "<a href='".htmlspecialchars($fl['link_url'])."' class='{$cls}' aria-label='".htmlspecialchars($fl['title'])."'>";
 	        		if ($imgSrc !== '') {
+	        			echo "<picture style='width:100%; height:100%; display:block;'>";
+	        			if (!empty($fl['mobile_image'])) {
+	        				echo "<source media='(max-width: 767px)' srcset='images/".htmlspecialchars($fl['mobile_image'])."'>";
+	        			}
 	        			echo "<img src='".htmlspecialchars($imgSrc)."' alt='".htmlspecialchars($fl['title'])."' class='{$imgClass}'>";
+	        			echo "</picture>";
 	        		}
 	        		echo "</a>";
 	        	}
@@ -195,9 +205,14 @@
 	        			}
 	        		}
 	        ?>
-	        <a href="<?php echo htmlspecialchars($sp['link_url']); ?>" class="ako-flyer ako-flyer--<?php echo $spTheme; ?>" aria-label="<?php echo htmlspecialchars($sp['title']); ?>" style="width:100%; flex:none; height:290px; margin-bottom:20px;">
+	        <a href="<?php echo htmlspecialchars($sp['link_url']); ?>" class="ako-flyer ako-spotlight-poster ako-flyer--<?php echo $spTheme; ?>" aria-label="<?php echo htmlspecialchars($sp['title']); ?>">
 	        	<?php if ($spImg !== ''): ?>
-	        	<img src="<?php echo htmlspecialchars($spImg); ?>" alt="<?php echo htmlspecialchars($sp['title']); ?>" class="<?php echo $spContain ? 'ako-flyer-img--contain' : 'ako-flyer-img'; ?>">
+	        	<picture style="width:100%; height:100%; display:block;">
+	        		<?php if (!empty($sp['mobile_image'])): ?>
+	        		<source media="(max-width: 767px)" srcset="images/<?php echo htmlspecialchars($sp['mobile_image']); ?>">
+	        		<?php endif; ?>
+	        		<img src="<?php echo htmlspecialchars($spImg); ?>" alt="<?php echo htmlspecialchars($sp['title']); ?>" class="<?php echo $spContain ? 'ako-flyer-img--contain' : 'ako-flyer-img'; ?>">
+	        	</picture>
 	        	<?php endif; ?>
 	        </a>
 	        <?php endforeach; ?>
@@ -206,7 +221,7 @@
 	        <?php
 	        	$midCats = [];
 	        	try {
-	        		$stmtMidCat = $conn->query("SELECT category.id, category.name, category.cat_slug, COUNT(products.id) AS prod_count FROM category LEFT JOIN products ON products.category_id = category.id GROUP BY category.id ORDER BY category.id ASC");
+	        		$stmtMidCat = $conn->query("SELECT category.id, category.name, category.cat_slug, category.icon, COUNT(products.id) AS prod_count, (SELECT p.photo FROM products p WHERE p.category_id = category.id AND p.photo != '' ORDER BY p.id DESC LIMIT 1) AS sample_photo FROM category LEFT JOIN products ON products.category_id = category.id GROUP BY category.id ORDER BY category.id ASC");
 	        		$midCats = $stmtMidCat->fetchAll();
 	        	} catch (PDOException $e) {
 	        		$midCats = [];
@@ -230,11 +245,27 @@
 	        			<div class="ako-slider-track" id="midCatTrack" data-autoscroll="5000">
 	        				<?php foreach ($midCats as $mc):
 	        					$mcIcon = $catIcons[$mc['cat_slug']] ?? 'fa-tags';
+	        					$hasCustomIcon = !empty($mc['icon']);
+	        					$hasSamplePhoto = !empty($mc['sample_photo']);
 	        				?>
 	        				<a href="category.php?category=<?php echo urlencode($mc['cat_slug']); ?>" class="ako-cat-tile">
-	        					<span class="ako-cat-tile-icon"><i class="fa <?php echo $mcIcon; ?>"></i></span>
-	        					<h4><?php echo htmlspecialchars($mc['name']); ?></h4>
-	        					<span><?php echo (int)$mc['prod_count']; ?> Products</span>
+	        					<div class="ako-cat-tile-stage">
+	        						<?php if($hasCustomIcon): ?>
+	        							<img src="images/<?php echo htmlspecialchars($mc['icon']); ?>" alt="<?php echo htmlspecialchars($mc['name']); ?>" loading="lazy">
+	        						<?php elseif($hasSamplePhoto): ?>
+	        							<img src="images/<?php echo htmlspecialchars($mc['sample_photo']); ?>" alt="<?php echo htmlspecialchars($mc['name']); ?>" loading="lazy">
+	        							<span class="ako-cat-tile-badge"><i class="fa <?php echo $mcIcon; ?>"></i></span>
+	        						<?php else: ?>
+	        							<span class="ako-cat-tile-icon"><i class="fa <?php echo $mcIcon; ?>"></i></span>
+	        						<?php endif; ?>
+	        					</div>
+	        					<div class="ako-cat-tile-body">
+	        						<div>
+	        							<h4><?php echo htmlspecialchars($mc['name']); ?></h4>
+	        							<span class="ako-cat-tile-count"><?php echo (int)$mc['prod_count']; ?> Products</span>
+	        						</div>
+	        						<span class="ako-cat-tile-arrow"><i class="fa fa-angle-right"></i></span>
+	        					</div>
 	        				</a>
 	        				<?php endforeach; ?>
 	        			</div>

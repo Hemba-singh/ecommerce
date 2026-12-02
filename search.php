@@ -41,7 +41,7 @@
 	       							<div class='col-md-4 col-sm-6 col-xs-6'>
 	       								<div class='fk-card'>
 	       									<div class='fk-card-img'>
-	       										<a href='product.php?product=".$row['slug']."'><img src='".$image."' alt='".htmlspecialchars($row['name'])."'></a>
+	       										<a href='product.php?product=".$row['slug']."'><img src='".$image."' alt='".htmlspecialchars($row['name'])."' loading='lazy'></a>
 	       									</div>
 	       									<div>
 	       										<a href='product.php?product=".$row['slug']."' class='fk-card-title'>".$highlighted."</a>

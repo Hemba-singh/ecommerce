@@ -41,7 +41,7 @@
           <div class="box">
             <div class="box-header with-border" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
               <a href="#addNotif" data-toggle="modal" class="btn btn-primary btn-sm btn-flat"><i class="fa fa-bell"></i> Push New Notification</a>
-              <span class="text-muted" style="font-size:13px;">Broadcast offers, discounts, restock alerts, or reminders to all customers or a specific user.</span>
+              <span class="text-muted" style="font-size:13px;">Broadcast offers, discounts, restock alerts, or reminders to website &amp; device notifications.</span>
             </div>
             <div class="box-body">
               <table id="example1" class="table table-bordered">

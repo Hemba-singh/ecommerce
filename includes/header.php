@@ -171,6 +171,21 @@
       outline: 2px solid var(--ako-primary);
       outline-offset: 2px;
     }
+    .fk-header a:focus-visible,
+    .fk-header button:focus-visible,
+    .fk-footer a:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .form-control {
+      border-radius: 6px;
+      border-color: #d5ddd5;
+      box-shadow: none;
+    }
+    .form-control:focus {
+      border-color: var(--ako-primary);
+      box-shadow: 0 0 0 3px rgba(41, 105, 5, 0.12);
+    }
     .content-wrapper {
       background-color: var(--ako-canvas) !important;
     }
@@ -313,6 +328,13 @@
       font-size: 18px;
       margin-bottom: 6px;
       transition: background-color 0.15s ease, color 0.15s ease;
+      overflow: hidden;
+    }
+    .ako-cat-custom-img {
+      width: 72%;
+      height: 72%;
+      object-fit: contain;
+      display: block;
     }
     .fk-section {
       background: var(--ako-surface);
@@ -380,6 +402,10 @@
       max-height: 156px;
       max-width: 100%;
       object-fit: contain;
+      transition: transform 0.22s ease;
+    }
+    .fk-card:hover .fk-card-img img {
+      transform: scale(1.04);
     }
     .fk-card-title {
       font-size: 14px;
@@ -752,6 +778,12 @@
       height: 290px;
       aspect-ratio: 600 / 290;
     }
+    .ako-spotlight-poster {
+      width: 100%;
+      flex: none;
+      height: 280px;
+      margin-bottom: 20px;
+    }
     .ako-flyer img.ako-flyer-img {
       width: 100%;
       height: 100%;
@@ -811,42 +843,103 @@
 
     /* Middle Scrollable Product Categories */
     .ako-cat-tile {
-      flex: 0 0 215px;
+      flex: 0 0 240px;
       scroll-snap-align: start;
       background: var(--ako-surface);
       border: 1px solid var(--ako-border);
-      border-radius: 10px;
-      padding: 18px 16px;
-      text-align: center;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
       text-decoration: none !important;
       color: var(--ako-ink);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
     .ako-cat-tile:hover {
       border-color: var(--ako-primary);
-      box-shadow: 0 6px 18px rgba(18, 28, 21, 0.08);
+      box-shadow: 0 10px 24px rgba(18, 28, 21, 0.1);
+      transform: translateY(-2px);
+    }
+    .ako-cat-tile-stage {
+      height: 118px;
+      background: linear-gradient(180deg, #f6f9f5 0%, #eef5ea 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      position: relative;
+      border-bottom: 1px solid var(--ako-border);
+    }
+    .ako-cat-tile-stage img {
+      max-height: 90px;
+      max-width: 100%;
+      object-fit: contain;
+      transition: transform 0.22s ease;
+    }
+    .ako-cat-tile:hover .ako-cat-tile-stage img {
+      transform: scale(1.05);
     }
     .ako-cat-tile-icon {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 14px;
-      background: var(--ako-primary-soft);
+      background: #fff;
       color: var(--ako-primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 24px;
-      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(18, 28, 21, 0.08);
+    }
+    .ako-cat-tile-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ako-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 2px 6px rgba(18, 28, 21, 0.12);
+    }
+    .ako-cat-tile-body {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .ako-cat-tile h4 {
-      margin: 0 0 4px;
+      margin: 0 0 2px;
       font-size: 15px;
       font-weight: 700;
       color: var(--ako-ink);
     }
-    .ako-cat-tile span {
+    .ako-cat-tile-count {
       font-size: 12px;
+      font-weight: 600;
       color: var(--ako-muted);
+    }
+    .ako-cat-tile-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ako-primary-soft);
+      color: var(--ako-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .ako-cat-tile:hover .ako-cat-tile-arrow {
+      background: var(--ako-primary);
+      color: #fff;
     }
     .ako-spotlight-flyer {
       background: linear-gradient(120deg, #121c15 0%, #296905 100%);
@@ -947,6 +1040,29 @@
       display: none;
     }
 
+    .ako-back-to-top {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 1040;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--ako-primary);
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(18, 28, 21, 0.22);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .ako-back-to-top:hover {
+      background: var(--ako-primary-dark);
+      transform: translateY(-2px);
+    }
+
     .ako-mobile-actions {
       display: none;
     }
@@ -976,7 +1092,7 @@
       .fk-brand-sub {
         font-size: 10.5px;
       }
-        .ako-mobile-actions {
+          .ako-mobile-actions {
         display: inline-flex !important;
         align-items: center;
         gap: 8px;
@@ -1109,24 +1225,51 @@
         font-size: 24px;
       }
       .ako-slider-nav {
-        width: 32px;
-        height: 32px;
-        font-size: 12px;
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+      }
+      .ako-mobile-cart {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .fk-header .navbar-toggle {
+        min-width: 44px;
+        min-height: 44px;
       }
       .carousel-inner .item img {
-        min-height: 170px;
-        max-height: 230px !important;
+        min-height: 145px;
+        max-height: 220px !important;
+        aspect-ratio: 1200 / 420;
+      }
+      .ako-spotlight-poster {
+        height: auto;
+        min-height: 135px;
+        aspect-ratio: 1200 / 360;
+        margin-bottom: 14px;
       }
       .ako-flyer {
-        flex: 0 0 88%;
-        height: 210px;
+        flex: 0 0 86%;
+        height: auto;
+        aspect-ratio: 420 / 260;
       }
       .ako-flyer--wide {
-        flex: 0 0 92%;
-        height: 220px;
+        flex: 0 0 90%;
+        height: auto;
+        aspect-ratio: 600 / 290;
       }
       .ako-cat-tile {
-        flex: 0 0 165px;
+        flex: 0 0 175px;
+      }
+      .ako-cat-tile-stage {
+        height: 92px;
+        padding: 10px;
+      }
+      .ako-cat-tile-stage img {
+        max-height: 70px;
       }
     }
 

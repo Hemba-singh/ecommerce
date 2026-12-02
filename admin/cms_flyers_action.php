@@ -18,13 +18,21 @@ if(isset($_POST['add'])){
 		move_uploaded_file($_FILES['image']['tmp_name'], '../images/' . $new_filename);
 	}
 
+	$mob_filename = '';
+	if(!empty($_FILES['mobile_image']['name'])){
+		$mext = pathinfo($_FILES['mobile_image']['name'], PATHINFO_EXTENSION);
+		$mob_filename = 'flyer_mob_' . time() . '_' . rand(100,999) . '.' . $mext;
+		move_uploaded_file($_FILES['mobile_image']['tmp_name'], '../images/' . $mob_filename);
+	}
+
 	try{
-		$stmt = $conn->prepare("INSERT INTO cms_flyers (section, tag_text, tag_icon, title, subtitle, cta_text, link_url, image, theme, sort_order, is_active) VALUES (:section, '', 'fa-tag', :title, '', '', :link_url, :image, :theme, :sort_order, :is_active)");
+		$stmt = $conn->prepare("INSERT INTO cms_flyers (section, tag_text, tag_icon, title, subtitle, cta_text, link_url, image, mobile_image, theme, sort_order, is_active) VALUES (:section, '', 'fa-tag', :title, '', '', :link_url, :image, :mobile_image, :theme, :sort_order, :is_active)");
 		$stmt->execute([
 			'section' => $section,
 			'title' => $title,
 			'link_url' => $link_url,
 			'image' => $new_filename,
+			'mobile_image' => $mob_filename,
 			'theme' => $theme,
 			'sort_order' => $sort_order,
 			'is_active' => $is_active
@@ -45,24 +53,27 @@ elseif(isset($_POST['edit'])){
 	$is_active = isset($_POST['is_active']) ? 1 : 0;
 
 	try{
+		$sets = ['section=:section', 'title=:title', 'link_url=:link_url', 'theme=:theme', 'sort_order=:sort_order', 'is_active=:is_active'];
+		$params = [
+			'section' => $section, 'title' => $title, 'link_url' => $link_url,
+			'theme' => $theme, 'sort_order' => $sort_order, 'is_active' => $is_active, 'id' => $id
+		];
 		if(!empty($_FILES['image']['name'])){
 			$ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
 			$new_filename = 'flyer_' . time() . '_' . rand(100,999) . '.' . $ext;
 			move_uploaded_file($_FILES['image']['tmp_name'], '../images/' . $new_filename);
-			$stmt = $conn->prepare("UPDATE cms_flyers SET section=:section, title=:title, link_url=:link_url, image=:image, theme=:theme, sort_order=:sort_order, is_active=:is_active WHERE id=:id");
-			$stmt->execute([
-				'section' => $section, 'title' => $title, 'link_url' => $link_url,
-				'image' => $new_filename, 'theme' => $theme,
-				'sort_order' => $sort_order, 'is_active' => $is_active, 'id' => $id
-			]);
-		} else {
-			$stmt = $conn->prepare("UPDATE cms_flyers SET section=:section, title=:title, link_url=:link_url, theme=:theme, sort_order=:sort_order, is_active=:is_active WHERE id=:id");
-			$stmt->execute([
-				'section' => $section, 'title' => $title, 'link_url' => $link_url,
-				'theme' => $theme, 'sort_order' => $sort_order,
-				'is_active' => $is_active, 'id' => $id
-			]);
+			$sets[] = 'image=:image';
+			$params['image'] = $new_filename;
 		}
+		if(!empty($_FILES['mobile_image']['name'])){
+			$mext = pathinfo($_FILES['mobile_image']['name'], PATHINFO_EXTENSION);
+			$mob_filename = 'flyer_mob_' . time() . '_' . rand(100,999) . '.' . $mext;
+			move_uploaded_file($_FILES['mobile_image']['tmp_name'], '../images/' . $mob_filename);
+			$sets[] = 'mobile_image=:mobile_image';
+			$params['mobile_image'] = $mob_filename;
+		}
+		$stmt = $conn->prepare("UPDATE cms_flyers SET " . implode(', ', $sets) . " WHERE id=:id");
+		$stmt->execute($params);
 		$_SESSION['success'] = 'Poster updated successfully.';
 	}
 	catch(PDOException $e){

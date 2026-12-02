@@ -19,12 +19,20 @@ if(isset($_POST['add'])){
 		move_uploaded_file($_FILES['image']['tmp_name'], '../images/' . $new_filename);
 	}
 
+	$mob_filename = '';
+	if(!empty($_FILES['mobile_image']['name'])){
+		$mext = pathinfo($_FILES['mobile_image']['name'], PATHINFO_EXTENSION);
+		$mob_filename = 'banner_mob_' . time() . '_' . rand(100,999) . '.' . $mext;
+		move_uploaded_file($_FILES['mobile_image']['tmp_name'], '../images/' . $mob_filename);
+	}
+
 	try{
-		$stmt = $conn->prepare("INSERT INTO cms_banners (title, subtitle, image, link_url, button_text, sort_order, is_active) VALUES (:title, :subtitle, :image, :link_url, :button_text, :sort_order, :is_active)");
+		$stmt = $conn->prepare("INSERT INTO cms_banners (title, subtitle, image, mobile_image, link_url, button_text, sort_order, is_active) VALUES (:title, :subtitle, :image, :mobile_image, :link_url, :button_text, :sort_order, :is_active)");
 		$stmt->execute([
 			'title' => $title,
 			'subtitle' => $subtitle,
 			'image' => $new_filename,
+			'mobile_image' => $mob_filename,
 			'link_url' => $link_url,
 			'button_text' => $button_text,
 			'sort_order' => $sort_order,
@@ -46,25 +54,33 @@ elseif(isset($_POST['edit'])){
 	$is_active = isset($_POST['is_active']) ? 1 : 0;
 
 	try{
-		$filename = $_FILES['image']['name'] ?? '';
-		if(!empty($filename)){
-			$ext = pathinfo($filename, PATHINFO_EXTENSION);
+		$sets = [
+			'title=:title', 'subtitle=:subtitle', 'link_url=:link_url',
+			'button_text=:button_text', 'sort_order=:sort_order', 'is_active=:is_active'
+		];
+		$params = [
+			'title' => $title, 'subtitle' => $subtitle,
+			'link_url' => $link_url, 'button_text' => $button_text,
+			'sort_order' => $sort_order, 'is_active' => $is_active, 'id' => $id
+		];
+
+		if(!empty($_FILES['image']['name'])){
+			$ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
 			$new_filename = 'banner_' . time() . '.' . $ext;
 			move_uploaded_file($_FILES['image']['tmp_name'], '../images/' . $new_filename);
-			$stmt = $conn->prepare("UPDATE cms_banners SET title=:title, subtitle=:subtitle, image=:image, link_url=:link_url, button_text=:button_text, sort_order=:sort_order, is_active=:is_active WHERE id=:id");
-			$stmt->execute([
-				'title' => $title, 'subtitle' => $subtitle, 'image' => $new_filename,
-				'link_url' => $link_url, 'button_text' => $button_text,
-				'sort_order' => $sort_order, 'is_active' => $is_active, 'id' => $id
-			]);
-		} else {
-			$stmt = $conn->prepare("UPDATE cms_banners SET title=:title, subtitle=:subtitle, link_url=:link_url, button_text=:button_text, sort_order=:sort_order, is_active=:is_active WHERE id=:id");
-			$stmt->execute([
-				'title' => $title, 'subtitle' => $subtitle,
-				'link_url' => $link_url, 'button_text' => $button_text,
-				'sort_order' => $sort_order, 'is_active' => $is_active, 'id' => $id
-			]);
+			$sets[] = 'image=:image';
+			$params['image'] = $new_filename;
 		}
+		if(!empty($_FILES['mobile_image']['name'])){
+			$mext = pathinfo($_FILES['mobile_image']['name'], PATHINFO_EXTENSION);
+			$mob_filename = 'banner_mob_' . time() . '_' . rand(100,999) . '.' . $mext;
+			move_uploaded_file($_FILES['mobile_image']['tmp_name'], '../images/' . $mob_filename);
+			$sets[] = 'mobile_image=:mobile_image';
+			$params['mobile_image'] = $mob_filename;
+		}
+
+		$stmt = $conn->prepare("UPDATE cms_banners SET " . implode(', ', $sets) . " WHERE id=:id");
+		$stmt->execute($params);
 		$_SESSION['success'] = 'Banner updated successfully.';
 	}
 	catch(PDOException $e){

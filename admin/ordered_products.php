@@ -63,8 +63,8 @@
                             <td>".htmlspecialchars(trim(($row['firstname'] ?? '').' '.($row['lastname'] ?? '')))."</td>
                             <td><img src='".htmlspecialchars($img)."' height='28' style='margin-right:8px; border-radius:4px;'>".htmlspecialchars($row['prod_name'])."</td>
                             <td>".(int)$row['quantity']."</td>
-                            <td>&#36; ".number_format((float)$row['price'], 2)."</td>
-                            <td><b>&#36; ".number_format($lineTotal, 2)."</b></td>
+                            <td>".htmlspecialchars($cms['currency_symbol'] ?? '₹')." ".number_format((float)$row['price'], 2)."</td>
+                            <td><b>".htmlspecialchars($cms['currency_symbol'] ?? '₹')." ".number_format($lineTotal, 2)."</b></td>
                             <td>".akoimart_status_badge($row['status'] ?? 'Pending')."</td>
                           </tr>
                         ";

@@ -92,7 +92,8 @@
                       </form>";
                       $secLabel = ($row['section'] === 'mid_grid') ? 'Mid Posters' : (($row['section'] === 'bottom_grid') ? 'Bottom Posters' : (($row['section'] === 'spotlight') ? 'Spotlight Banner' : 'Top Flyers'));
                       $recSize = ($row['section'] === 'mid_grid') ? '1200 &times; 580 px' : (($row['section'] === 'spotlight') ? '1200 &times; 300 px' : '840 &times; 520 px');
-                      $imgThumb = !empty($row['image']) ? "<img src='../images/".htmlspecialchars($row['image'])."' height='48' style='border-radius:4px; border:1px solid #ddd;'>" : "<span class='text-muted'>Auto (Linked Photo)</span>";
+                      $mobImgThumb = !empty($row['mobile_image']) ? " <img src='../images/".htmlspecialchars($row['mobile_image'])."' height='48' style='border-radius:4px; border:1px solid #ddd;' title='Mobile'>" : "";
+                      $imgThumb = !empty($row['image']) ? "<img src='../images/".htmlspecialchars($row['image'])."' height='48' style='border-radius:4px; border:1px solid #ddd;' title='Desktop'>".$mobImgThumb : "<span class='text-muted'>Auto (Linked Photo)</span>";
                       echo "
                         <tr>
                           <td>".$secLabel."</td>
@@ -139,7 +140,7 @@
             <div class="row">
               <div class="col-sm-6 form-group">
                 <label>Section</label>
-                <select name="section" class="form-control flyer-section-select" data-size-target="#add_flyer_size_hint">
+                <select name="section" class="form-control flyer-section-select" data-size-target="#add_flyer_size_hint" data-mob-target="#add_flyer_mob_hint">
                   <option value="top_grid">Top Flyers (840 &times; 520 px)</option>
                   <option value="spotlight">Spotlight Banner (1200 &times; 300 px)</option>
                   <option value="mid_grid">Mid Posters (1200 &times; 580 px)</option>
@@ -160,11 +161,23 @@
               <label>Poster Title (used as alt text / admin label)</label>
               <input type="text" name="title" class="form-control" required>
             </div>
-            <div class="form-group">
-              <label>Poster Image <span id="add_flyer_size_hint" class="label label-info" style="margin-left:6px;">Recommended: 840 &times; 520 px</span></label>
-              <input type="file" name="image" accept="image/*" class="form-control ako-flyer-img-check" data-preview="#addFlyerPreview" data-dim="#addFlyerDim">
-              <small id="addFlyerDim" class="help-block" style="margin-bottom:4px;">Select an image to preview and verify its pixel dimensions.</small>
-              <img id="addFlyerPreview" src="" alt="" style="display:none; max-width:100%; max-height:110px; border-radius:6px; border:1px solid #ddd;">
+            <div class="row">
+              <div class="col-sm-6 form-group">
+                <label>Desktop Image <span id="add_flyer_size_hint" class="label label-info" style="margin-left:4px; display:inline-block; white-space:normal;">840 &times; 520 px</span></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="image" accept="image/*" class="form-control ako-flyer-img-check" data-preview="#addFlyerPreview" data-dim="#addFlyerDim">
+                  <small id="addFlyerDim" class="help-block" style="margin:6px 0 0;">Desktop poster image.</small>
+                  <img id="addFlyerPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
+              </div>
+              <div class="col-sm-6 form-group">
+                <label>Mobile Image <span id="add_flyer_mob_hint" class="label label-warning" style="margin-left:4px; display:inline-block; white-space:normal;">640 &times; 400 px</span></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="mobile_image" accept="image/*" class="form-control ako-flyer-img-check" data-preview="#addFlyerMobPreview" data-dim="#addFlyerMobDim">
+                  <small id="addFlyerMobDim" class="help-block" style="margin:6px 0 0;">Optional mobile poster (falls back to Desktop).</small>
+                  <img id="addFlyerMobPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
+              </div>
             </div>
             <div class="row">
               <div class="col-sm-6 form-group">
@@ -223,7 +236,7 @@
             <div class="row">
               <div class="col-sm-6 form-group">
                 <label>Section</label>
-                <select name="section" id="edit_flyer_section" class="form-control flyer-section-select" data-size-target="#edit_flyer_size_hint">
+                <select name="section" id="edit_flyer_section" class="form-control flyer-section-select" data-size-target="#edit_flyer_size_hint" data-mob-target="#edit_flyer_mob_hint">
                   <option value="top_grid">Top Flyers (840 &times; 520 px)</option>
                   <option value="spotlight">Spotlight Banner (1200 &times; 300 px)</option>
                   <option value="mid_grid">Mid Posters (1200 &times; 580 px)</option>
@@ -244,11 +257,23 @@
               <label>Poster Title (alt text / admin label)</label>
               <input type="text" name="title" id="edit_flyer_title" class="form-control" required>
             </div>
-            <div class="form-group">
-              <label>Replace Poster Image <span id="edit_flyer_size_hint" class="label label-info" style="margin-left:6px;">Recommended: 840 &times; 520 px</span></label>
-              <input type="file" name="image" accept="image/*" class="form-control ako-flyer-img-check" data-preview="#editFlyerPreview" data-dim="#editFlyerDim">
-              <small id="editFlyerDim" class="help-block" style="margin-bottom:4px;">Leave blank to keep current poster image.</small>
-              <img id="editFlyerPreview" src="" alt="" style="display:none; max-width:100%; max-height:110px; border-radius:6px; border:1px solid #ddd;">
+            <div class="row">
+              <div class="col-sm-6 form-group">
+                <label>Replace Desktop Image <span id="edit_flyer_size_hint" class="label label-info" style="margin-left:4px; display:inline-block; white-space:normal;">840 &times; 520 px</span></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="image" accept="image/*" class="form-control ako-flyer-img-check" data-preview="#editFlyerPreview" data-dim="#editFlyerDim">
+                  <small id="editFlyerDim" class="help-block" style="margin:6px 0 0;">Leave blank to keep current desktop image.</small>
+                  <img id="editFlyerPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
+              </div>
+              <div class="col-sm-6 form-group">
+                <label>Replace Mobile Image <span id="edit_flyer_mob_hint" class="label label-warning" style="margin-left:4px; display:inline-block; white-space:normal;">640 &times; 400 px</span></label>
+                <div class="ako-admin-upload-box">
+                  <input type="file" name="mobile_image" accept="image/*" class="form-control ako-flyer-img-check" data-preview="#editFlyerMobPreview" data-dim="#editFlyerMobDim">
+                  <small id="editFlyerMobDim" class="help-block" style="margin:6px 0 0;">Optional mobile image (leave blank to keep).</small>
+                  <img id="editFlyerMobPreview" src="" alt="" class="ako-admin-upload-preview">
+                </div>
+              </div>
             </div>
             <div class="row">
               <div class="col-sm-6 form-group">
@@ -320,14 +345,16 @@
 <?php include 'includes/scripts.php'; ?>
 <script>
 $(function(){
-  function updateSizeHint(secVal, targetSel) {
-    var txt = 'Recommended: 840 \u00d7 520 px';
-    if (secVal === 'mid_grid') txt = 'Recommended: 1200 \u00d7 580 px';
-    else if (secVal === 'spotlight') txt = 'Recommended: 1200 \u00d7 300 px';
+  function updateSizeHint(secVal, targetSel, mobSel) {
+    var txt = '840 \u00d7 520 px';
+    var mtxt = '640 \u00d7 400 px';
+    if (secVal === 'mid_grid') { txt = '1200 \u00d7 580 px'; mtxt = '750 \u00d7 360 px'; }
+    else if (secVal === 'spotlight') { txt = '1200 \u00d7 300 px'; mtxt = '750 \u00d7 280 px'; }
     $(targetSel).text(txt);
+    if (mobSel) $(mobSel).text(mtxt);
   }
   $(document).on('change', '.flyer-section-select', function(){
-    updateSizeHint($(this).val(), $(this).data('size-target'));
+    updateSizeHint($(this).val(), $(this).data('size-target'), $(this).data('mob-target'));
   });
   $(document).on('change', '.quick-link-select', function(){
     var val = $(this).val();
@@ -356,7 +383,7 @@ $(function(){
     var sec = $(this).data('section');
     $('#edit_flyer_id').val($(this).data('id'));
     $('#edit_flyer_section').val(sec);
-    updateSizeHint(sec, '#edit_flyer_size_hint');
+    updateSizeHint(sec, '#edit_flyer_size_hint', '#edit_flyer_mob_hint');
     $('#edit_flyer_theme').val($(this).data('theme'));
     $('#edit_flyer_title').val($(this).data('title'));
     $('#edit_flyer_link').val($(this).data('link'));
